@@ -1,0 +1,554 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Lab #9</title>
+        <meta name="robots" content="noindex">
+
+
+        <!-- Custom HTML head -->
+        
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    </head>
+    <body class="sidebar-visible no-js">
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
+        </script>
+
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            var html = document.querySelector('html');
+            html.classList.remove('light')
+            html.classList.add(theme);
+            var body = document.querySelector('body');
+            body.classList.remove('no-js')
+            body.classList.add('js');
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var body = document.querySelector('body');
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            body.classList.remove('sidebar-visible');
+            body.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded affix "><li class="part-title">Part 1 - Rayon</li><li class="chapter-item expanded "><a href="intro.html"><strong aria-hidden="true">1.</strong> Introduction to Rayon</a></li><li class="chapter-item expanded affix "><li class="part-title">Part 2 - Fractals</li><li class="chapter-item expanded "><a href="julia.html"><strong aria-hidden="true">2.</strong> Julia sets</a></li><li class="chapter-item expanded "><a href="pools.html"><strong aria-hidden="true">3.</strong> Thread Pools</a></li><li class="chapter-item expanded "><a href="mandelbrot.html"><strong aria-hidden="true">4.</strong> Mandelbrot sets</a></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <!-- Track and set sidebar scroll position -->
+        <script>
+            var sidebarScrollbox = document.querySelector('#sidebar .sidebar-scrollbox');
+            sidebarScrollbox.addEventListener('click', function(e) {
+                if (e.target.tagName === 'A') {
+                    sessionStorage.setItem('sidebar-scroll', sidebarScrollbox.scrollTop);
+                }
+            }, { passive: true });
+            var sidebarScrollTop = sessionStorage.getItem('sidebar-scroll');
+            sessionStorage.removeItem('sidebar-scroll');
+            if (sidebarScrollTop) {
+                // preserve sidebar scroll position when navigating via links within sidebar
+                sidebarScrollbox.scrollTop = sidebarScrollTop;
+            } else {
+                // scroll sidebar to current active section when navigating via "next/previous chapter" buttons
+                var activeSection = document.querySelector('#sidebar .active');
+                if (activeSection) {
+                    activeSection.scrollIntoView({ block: 'center' });
+                }
+            }
+        </script>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Lab #9</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="introduction-to-rayon"><a class="header" href="#introduction-to-rayon">Introduction to Rayon</a></h1>
+<p>Rayon is a data-parallelism library that makes it easy to convert sequential
+computations into parallel. It is lightweight and convenient for introducing
+parallelism into existing code. It guarantees data-race free executions and
+takes advantage of parallelism when sensible, based on work-load at runtime.
+For example, the <a href="https://docs.rs/rayon/1.12.0/rayon/iter/trait.ParallelIterator.html">ParallelIterator</a>
+module implements a concurrent iterator-style interface that allows you to
+convert serial programs to parallel.</p>
+<p>Consider the following program:</p>
+<pre><pre class="playground"><code class="language-rust">struct Person {
+    age: u32,
+}
+
+fn main() {
+    let v: Vec&lt;Person&gt; = vec![
+        Person { age: 23 },
+        Person { age: 19 },
+        Person { age: 42 },
+        Person { age: 17 },
+        Person { age: 17 },
+        Person { age: 31 },
+        Person { age: 30 },
+    ];
+    let num_over_30 = v.iter().filter(|&amp;x| x.age &gt; 30).count() as f32;
+    let sum_over_30: u32 = v.iter().map(|x| x.age).filter(|&amp;x| x &gt; 30).sum();
+    let avg_over_30 = sum_over_30 as f32/ num_over_30;
+    println!(&quot;The average age of people older than 30 is {}&quot;, avg_over_30);
+}</code></pre></pre>
+<p>To make this program run in parallel using <em>Rayon</em>, simply replace <code>iter()</code>
+with <code>par_iter()</code>:</p>
+<pre><pre class="playground"><code class="language-rust">extern crate rayon;
+use rayon::prelude::*;
+
+struct Person {
+    age: u32,
+}
+
+fn main() {
+    let mut v: Vec&lt;Person&gt; = Vec::new();
+    for i in 1..10000 {
+        v.push(Person { age: rand::random_range(22..=60) });
+    }
+    let num_over_30 = v.par_iter().filter(|&amp;x| x.age &gt; 30).count() as f32;
+    let sum_over_30: u32 = v.par_iter().map(|x| x.age).filter(|&amp;x| x &gt; 30).sum();
+    let avg_over_30 = sum_over_30 as f32/ num_over_30;
+    println!(&quot;The average age of people older than 30 is {}&quot;, avg_over_30);
+}</code></pre></pre>
+<p>We are going to be using <a href="https://crates.io/crates/criterion/0.6.0">criterion</a>
+to benchmark our results. Criterion's goal is to accurately measure the
+performance of code, particularly to identify statistically significant
+differences in performance from one run to another.
+As shown in the <strong>Quickstart</strong> section, the basic setup is:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use std::hint::black_box;
+use criterion::{criterion_group, criterion_main, Criterion};
+
+fn fibonacci(n: u64) -&gt; u64 {
+    match n {
+        0 =&gt; 1,
+        1 =&gt; 1,
+        n =&gt; fibonacci(n-1) + fibonacci(n-2),
+    }
+}
+
+fn criterion_benchmark(c: &amp;mut Criterion) {
+    c.bench_function(&quot;fib 20&quot;, |b| b.iter(|| fibonacci(black_box(20))));
+}
+
+criterion_group!(benches, criterion_benchmark);
+criterion_main!(benches);
+<span class="boring">}</span></code></pre></pre>
+<p>Which you run using <code>cargo bench</code>.</p>
+<h2 id="try-it-for-yourself"><a class="header" href="#try-it-for-yourself">Try it for Yourself</a></h2>
+<ol>
+<li>Try switching the <code>fibonacci</code> subroutine in the <em>Criterion</em> example with the average age example we used to illustrate <em>Rayon</em>.</li>
+<li>Once you've gotten the benchmarking tool to work, try switching the parallel and serial versions to see if <em>Criterion</em> notices the difference.</li>
+<li>You can also try different numbers of <code>People</code> to see the impact on the run times.</li>
+<li>Finally, <em>Criterion</em> is able to display its results graphically if you install <code>gnuplot</code>.</li>
+</ol>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="parallel-pixels"><a class="header" href="#parallel-pixels">Parallel Pixels</a></h1>
+<p>The <a href="https://en.wikipedia.org/wiki/Julia_set#">Julia set</a> is a mathematical
+concept originating in complex dynamics.
+The following program is renders a Julia set from a given complex point into a
+JPEG image:</p>
+<pre><pre class="playground"><code class="language-rust">use image::ImageBuffer;
+use num::complex::Complex;
+use anyhow::Result;
+
+use crate::util::wavelength_to_rgb;
+
+mod util;
+
+#[derive(Copy, Clone)]
+struct Config {
+    point: Complex&lt;f64&gt;,
+    width: u32,
+    height: u32,
+    max_iter: u32,
+    scale: f64,
+}
+
+// Maps Julia set distance estimation to intensity values
+fn julia(x: u32, y: u32, config: &amp;Config) -&gt; u32 {
+    let width = config.width as f64;
+    let height = config.height as f64;
+
+    let mut z = Complex {
+        // scale and translate the point to image coordinates
+        re: 3.0*config.scale * (x as f64 - 0.5 * width) / width,
+        im: 2.0*config.scale * (y as f64 - 0.5 * height) / height,
+    };
+
+    let c = config.point;
+    let mut i = 0;
+    for t in 0..config.max_iter {
+        if z.norm() &gt;= 2.0 {
+            break;
+        }
+        z = z * z + c;
+        i = t;
+    }
+    i
+}
+
+fn main() -&gt; Result&lt;()&gt; {
+    // Equivalent of an 8K monitor
+    let (width, height) = (1920, 1080);
+    let mut img = ImageBuffer::new(width, height);
+
+    let iterations = 300;
+    let point = Complex::new(-0.8, 0.156);
+    let config = Config{ point, width, height, max_iter: iterations, scale: 1.0 };
+
+    for y in 0..height {
+        for x in 0..width {
+            let i = julia(x, y, &amp;config);
+            let pixel = wavelength_to_rgb(380 + i * 400 / iterations);
+            img.put_pixel(x, y, pixel);
+        }
+    }
+
+    let _ = img.save(&quot;output.png&quot;)?;
+    Ok(())
+}</code></pre></pre>
+<p>where <code>wavelength_to_rgb</code> is a scaling function to map the point values to
+<code>RGB</code> pixels:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use image::Rgb;
+
+// Function converting intensity values to RGB
+// Based on http://www.efg2.com/Lab/ScienceAndEngineering/Spectra.htm
+pub fn wavelength_to_rgb(wavelength: u32) -&gt; Rgb&lt;u8&gt; {
+    let wave = wavelength as f32;
+
+    let (r, g, b) = match wavelength {
+        380..=439 =&gt; ((440. - wave) / (440. - 380.), 0.0, 1.0),
+        440..=489 =&gt; (0.0, (wave - 440.) / (490. - 440.), 1.0),
+        490..=509 =&gt; (0.0, 1.0, (510. - wave) / (510. - 490.)),
+        510..=579 =&gt; ((wave - 510.) / (580. - 510.), 1.0, 0.0),
+        580..=644 =&gt; (1.0, (645. - wave) / (645. - 580.), 0.0),
+        645..=780 =&gt; (1.0, 0.0, 0.0),
+        _ =&gt; (0.0, 0.0, 0.0),
+    };
+
+    let factor = match wavelength {
+        380..=419 =&gt; 0.3 + 0.7 * (wave - 380.) / (420. - 380.),
+        701..=780 =&gt; 0.3 + 0.7 * (780. - wave) / (780. - 700.),
+        _ =&gt; 1.0,
+    };
+
+    let (r, g, b) = (
+        normalize(r, factor),
+        normalize(g, factor),
+        normalize(b, factor),
+    );
+    Rgb([r, g, b])
+}
+
+// Normalizes color intensity values within RGB range
+fn normalize(color: f32, factor: f32) -&gt; u8 {
+    ((color * factor).powf(0.8) * 255.) as u8
+}
+<span class="boring">}</span></code></pre></pre>
+<p>When run, this program produces the following image:</p>
+<p><img src="./julia.png" alt="julia set" /></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="thread-pools"><a class="header" href="#thread-pools">Thread Pools</a></h1>
+<p>Because the calculation for each pixel is independent of the calculation for
+any other pixel, Julia set generation is what we call &quot;embarrassingly parallel&quot;.
+The reason is because getting perfect speed-up is relatively easy when no
+inter-processor communication is required. Perfect speed up means that the
+processing time with \(N\) processors is \(1/N\)th the time with one processor.</p>
+<p>Let's first try using a <a href="https://crates.io/crates/threadpool">threadpool</a>:</p>
+<pre><pre class="playground"><code class="language-rust">fn main() -&gt; Result&lt;()&gt; {
+    let (width, height) = (1920, 1080);
+    let mut img = RgbImage::new(width, height);
+    let iterations = 300;
+
+    // Equivalent of an 8K monitor
+    let (width, height) = (1920, 1080);
+    let mut img = ImageBuffer::new(width, height);
+
+    let iterations = 300;
+    let point = Complex::new(-0.8, 0.156);
+    let config = Config{ point, width, height, max_iter: iterations, scale: 1.0 };
+
+    let pool = ThreadPool::new(num_cpus::get());
+    let (tx, rx) = channel();
+
+    let start = Instant::now();
+
+    for y in 0..height {
+        let tx = tx.clone();
+        pool.execute(move || {
+            for x in 0..width {
+                let i = julia(x, y, &amp;config);
+                let pixel = wavelength_to_rgb(380 + i * 400 / iterations);
+                tx.send((x, y, pixel)).expect(&quot;Could not send data!&quot;);
+            }
+        });
+    }
+
+    for _ in 0..(width * height) {
+        let (x, y, pixel) = rx.recv()?;
+        img.put_pixel(x, y, pixel);
+    }
+    let elapsed = start.elapsed();
+
+    let _ = img.save(&quot;output.png&quot;);
+
+    println!(&quot;Elapsed: {:.3} sec&quot;, (elapsed.as_micros() as f64)/1.0e6);
+
+    Ok(())
+}</code></pre></pre>
+<p>You can see that the program divides the image into scan-lines from top to
+bottom, and presents them as tasks for the workers in the <code>threadpool</code>.
+As each pixel is generated, it is passed to a <em>sink</em>, which collects the
+values and writes them to the final image.</p>
+<p>The reason <code>img.put_pixel</code> is moved out of the worker task is because even
+though we know the workers write to separate scan lines, Rust can not prove
+that the writes are independent and therefore safe.</p>
+<h2 id="try-it-for-yourself-1"><a class="header" href="#try-it-for-yourself-1">Try it for Yourself</a></h2>
+<p>Thankfully, the <code>image</code> crate provides the <a href="https://docs.rs/image/latest/image/struct.ImageBuffer.html#method.par_enumerate_pixels_mut">par_enumerate_pixels_mut</a>
+method, which returns a parallel iterator over the mutable pixels of an image
+that is usable with <code>rayon</code>.
+See if you can convert the above program to use the <code>rayon</code> parallel iterator.</p>
+<p>Note that the main loop is enclosed in <code>start = Instant::now()</code>,
+<code>elapsed = start.elapsed()</code> pair. You are certainly welcome to use <code>criterion</code>
+to benchmark the speedup of your program, but you may also find that the
+elapsed time measurements give you a pretty good feel about how well your
+changes are working.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="mandelbrot-sets"><a class="header" href="#mandelbrot-sets">Mandelbrot sets</a></h1>
+<p>The <a href="https://en.wikipedia.org/wiki/Mandelbrot_set">Mandelbrot set</a> is a
+two-dimensional set defined in the complex plane as the complex numbers \(c\)
+for which the function \(f_c(z)=z^2 + c\) does not diverge:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub fn mandelbrot(x: u32, y: u32, config: &amp;Config) -&gt; u32 {
+    let width = config.width as f64;
+    let height = config.height as f64;
+
+    let mut z = Complex::new(0.0, 0.0);
+    let scale = config.scale;
+    let origin = config.point;
+    let c = Complex {
+        re: origin.re + width/height * scale*(x as f64 - 0.5 * width) / width,
+        im: origin.im + scale*(y as f64 - 0.5 * height) / height,
+    };
+
+    let mut i = 0;
+    for t in 0..config.max_iter {
+        if z.norm() &gt;= 2.0 {
+            break;
+        }
+        z = z*z + c;
+        i = t;
+    }
+    i
+}
+<span class="boring">}</span></code></pre></pre>
+<p>When called with the initial point \((-0.7435, 0.131)\) and a scale factor
+of \(1/10000)\) the driver program we saw in the last section produces this output:</p>
+<p><img src="./mandelbrot.png" alt="mandelbrot set" /></p>
+<p>Like the Julia sets of the last section Mandelbrot set generation is
+embarrassingly parallel. We saw in the last section that <code>rayon</code> takes care
+of the tricky bits that allow the pixels in the image to be updated in parallel.
+Of course, we can apply the same tricks to the <code>threadpool</code> version so that it
+can also update the image <em>in situ</em>:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn borrow_as_static(raw: &amp;mut [u8]) -&gt; &amp;'static mut [u8] {
+    // SAFETY: Caller MUST guarantee `img` is never dropped or mutated
+    // for as long as the returned slice is used!
+    unsafe { std::mem::transmute::&lt;&amp;mut [u8], &amp;'static mut [u8]&gt;(raw) }
+}
+<span class="boring">}</span></code></pre></pre>
+<p>And now we can remove the <code>send/recv</code> messages and update the pixels in place:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>    let pool = ThreadPool::new(num_cpus::get());
+
+    // 3 bytes per pixel for Rgb&lt;u8&gt;
+    let row_bytes = (width * 3) as usize;
+    let raw = borrow_as_static(img.as_mut());
+
+    let start = Instant::now();
+
+    for (y, row) in raw.chunks_exact_mut(row_bytes).enumerate() {
+        pool.execute(move || {
+            for (x, pixel) in row.chunks_exact_mut(3).enumerate() {
+                let i = fractal(func, x as u32, y as u32, &amp;config);
+                let rgb = wavelength_to_rgb(380 + i * 400 / iterations);
+                pixel[0] = rgb[0];
+                pixel[1] = rgb[1];
+                pixel[2] = rgb[2];
+            }
+        });
+    }
+
+    pool.join();
+
+    let elapsed = start.elapsed();
+<span class="boring">}</span></code></pre></pre>
+<p>With these changes the two parallelization approaches are about equal.</p>
+<p>It is fun to play around with the origin point in the complex plane, and to
+zoom in and out using the scale factor. The Mandelbrot set is famous for the
+infinite and beautiful variations in the patterns that are generated from this
+relatively simple computation.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+        <script>
+        window.addEventListener('load', function() {
+            MathJax.Hub.Register.StartupHook('End', function() {
+                window.setTimeout(window.print, 100);
+            });
+        });
+        </script>
+
+    </div>
+    </body>
+</html>
